@@ -2,27 +2,30 @@ import { useContext, useState } from 'react';
 import { PlayerContext } from '../../context/PlayerContext';
 import AlbumArt from './AlbumArt';
 
-const SongList = ({ searchQuery, selectedPlaylist, onBack }) => {
-    const { songs, playSong, currentSong, addToQueue } = useContext(PlayerContext);
+const SongList = ({ searchQuery, selectedPlaylist, onBack, songs: propSongs }) => {
+    const { songs: contextSongs, playSong, currentSong, addToQueue, preloadSong } = useContext(PlayerContext);
     const [hoveredSong, setHoveredSong] = useState(null);
 
-    // Filter by playlist if selected
-    let displaySongs = songs;
-    if (selectedPlaylist && selectedPlaylist !== 'All Songs') {
-        displaySongs = songs.filter(song => song.playlist === selectedPlaylist);
+    // Use propSongs if provided, otherwise default to context songs
+    let displaySongs = propSongs || contextSongs;
+
+    // Filter by playlist if selected (Legacy string mode)
+    // If propSongs is provided, we assume it's already the correct list (API mode)
+    if (!propSongs && selectedPlaylist && selectedPlaylist !== 'All Songs' && typeof selectedPlaylist === 'string') {
+        displaySongs = contextSongs.filter(song => song.playlist === selectedPlaylist);
     }
 
     // Then filter by search query
-    const filteredSongs = displaySongs.filter(song =>
+    const filteredSongs = displaySongs ? displaySongs.filter(song =>
         song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         song.artist.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    ) : [];
 
     // Debug: Log songs count
-    console.log('SongList - Total songs:', songs.length, 'Display:', displaySongs.length, 'Filtered:', filteredSongs.length);
+    console.log('SongList - Total songs:', contextSongs.length, 'Display:', displaySongs.length, 'Filtered:', filteredSongs.length);
 
     // Show loading or empty state
-    if (songs.length === 0) {
+    if (contextSongs.length === 0 && !propSongs) {
         return (
             <div className="song-list" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '400px' }}>
                 <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.5)' }}>
@@ -59,7 +62,10 @@ const SongList = ({ searchQuery, selectedPlaylist, onBack }) => {
                         key={song.id}
                         data-index={index}
                         className={`song-card ${isActive ? 'active' : ''}`}
-                        onMouseEnter={() => setHoveredSong(song.id)}
+                        onMouseEnter={() => {
+                            setHoveredSong(song.id);
+                            preloadSong(song);
+                        }}
                         onMouseLeave={() => setHoveredSong(null)}
                     >
                         <div
@@ -80,17 +86,19 @@ const SongList = ({ searchQuery, selectedPlaylist, onBack }) => {
                             </div>
                         </div>
 
-                        {/* Add to Queue Button */}
-                        <button
-                            className="add-to-queue-btn"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                addToQueue(song);
-                            }}
-                            aria-label={`Add ${song.title} to queue`}
-                        >
-                            +
-                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {/* Add to Queue Button */}
+                            <button
+                                className="add-to-queue-btn"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    addToQueue(song);
+                                }}
+                                aria-label={`Add ${song.title} to queue`}
+                            >
+                                +
+                            </button>
+                        </div>
                     </div>
                 );
             })}

@@ -1,39 +1,39 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { PlayerContext } from '../../context/PlayerContext';
+import CreatePlaylistModal from '../UI/CreatePlaylistModal';
 import './PlaylistList.css';
 
 const PlaylistList = ({ onPlaylistSelect }) => {
     const { playlists, songs } = useContext(PlayerContext);
+    const [showCreateModal, setShowCreateModal] = useState(false);
 
-    // Count songs per playlist
-    const getPlaylistSongCount = (playlistName) => {
-        return songs.filter(song => song.playlist === playlistName).length;
+    // Count songs per playlist - API doesn't provide this in list view
+    // so we just show "Playlist" or handle logic if needed
+    const getPlaylistSongCount = (playlist) => {
+        return playlist.songCount || 0;
     };
 
-    // Get first album art from playlist
-    const getPlaylistCover = (playlistName) => {
-        const playlistSongs = songs.filter(song => song.playlist === playlistName);
-        return playlistSongs[0]?.albumArt || null;
+    const getPlaylistCover = (playlist) => {
+        return null;
     };
-
-    if (playlists.length === 0) {
-        return (
-            <div className="playlist-list" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '400px' }}>
-                <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.5)' }}>
-                    <div style={{ fontSize: '48px', marginBottom: '16px' }}>📁</div>
-                    <div style={{ fontFamily: 'var(--font-header)', fontSize: '14px', letterSpacing: '2px' }}>
-                        NO PLAYLISTS FOUND
-                    </div>
-                    <div style={{ fontSize: '12px', marginTop: '8px', opacity: 0.7 }}>
-                        Create folders in the songs directory to organize your music
-                    </div>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div className="playlist-list">
+            {/* Create New Playlist Card */}
+            <div
+                className="playlist-card create-card"
+                onClick={() => setShowCreateModal(true)}
+                style={{ border: '2px dashed rgba(255,255,255,0.2)' }}
+            >
+                <div className="playlist-cover" style={{ background: 'transparent' }}>
+                    <div className="playlist-icon" style={{ fontSize: '32px', opacity: 0.8 }}>+</div>
+                </div>
+                <div className="playlist-info">
+                    <div className="playlist-name">Create New</div>
+                    <div className="playlist-count">Playlist</div>
+                </div>
+            </div>
+
             {/* All Songs Card */}
             <div
                 className="playlist-card"
@@ -49,25 +49,26 @@ const PlaylistList = ({ onPlaylistSelect }) => {
             </div>
 
             {/* Playlist Cards */}
-            {playlists.map(playlist => (
+            {playlists && playlists.map(playlist => (
                 <div
-                    key={playlist}
+                    key={playlist.id}
                     className="playlist-card"
                     onClick={() => onPlaylistSelect(playlist)}
                 >
                     <div className="playlist-cover">
-                        {getPlaylistCover(playlist) ? (
-                            <img src={getPlaylistCover(playlist)} alt={playlist} />
-                        ) : (
-                            <div className="playlist-icon">📁</div>
-                        )}
+                        <div className="playlist-icon">📁</div>
                     </div>
                     <div className="playlist-info">
-                        <div className="playlist-name">{playlist}</div>
-                        <div className="playlist-count">{getPlaylistSongCount(playlist)} songs</div>
+                        <div className="playlist-name">{playlist.name}</div>
+                        <div className="playlist-count">Playlist</div>
                     </div>
                 </div>
             ))}
+
+            {/* Create Playlist Modal */}
+            {showCreateModal && (
+                <CreatePlaylistModal onClose={() => setShowCreateModal(false)} />
+            )}
         </div>
     );
 };

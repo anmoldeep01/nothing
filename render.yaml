@@ -1,9 +1,13 @@
 services:
-  - type: web
+  - type: static
     name: music-player
-    env: node
-    buildCommand: npm install && npm run build
-    startCommand: npm start
+    env: static
+    buildCommand: npm run build
+    publishDir: client/dist
     envVars:
       - key: NODE_ENV
         value: production
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

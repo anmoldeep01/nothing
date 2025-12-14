@@ -1,7 +1,8 @@
 import { useContext, useState } from 'react';
 import { PlayerContext } from '../../context/PlayerContext';
-import { PlayIcon, PauseIcon, NextIcon, PrevIcon, ShuffleIcon, RepeatIcon, RepeatOneIcon, QueueIcon, VolumeIcon } from '../Icons';
+import { PlayIcon, PauseIcon, NextIcon, PrevIcon, ShuffleIcon, RepeatIcon, RepeatOneIcon, QueueIcon, VolumeIcon, PlaylistAddIcon } from '../Icons';
 import Queue from '../Library/Queue';
+import AddToPlaylistModal from '../UI/AddToPlaylistModal';
 
 const Player = () => {
     const {
@@ -23,6 +24,7 @@ const Player = () => {
     } = useContext(PlayerContext);
 
     const [showQueue, setShowQueue] = useState(false);
+    const [showPlaylistModal, setShowPlaylistModal] = useState(false);
     const [hoveredControl, setHoveredControl] = useState(null);
     const [progressHovered, setProgressHovered] = useState(false);
 
@@ -236,7 +238,7 @@ const Player = () => {
                     </div>
                 </div>
 
-                {/* Volume & Queue */}
+                {/* Volume & Queue & AddPlaylist */}
                 <div className="player-volume" style={{
                     width: '250px',
                     display: 'flex',
@@ -244,6 +246,15 @@ const Player = () => {
                     alignItems: 'center',
                     gap: '16px'
                 }}>
+                    <button
+                        onClick={() => setShowPlaylistModal(true)}
+                        onMouseEnter={() => setHoveredControl('playlist_add')}
+                        onMouseLeave={() => setHoveredControl(null)}
+                        style={getControlButtonStyle('playlist_add')}
+                        aria-label="Add to Playlist"
+                    >
+                        <PlaylistAddIcon size={20} />
+                    </button>
                     <button
                         onClick={() => setShowQueue(!showQueue)}
                         onMouseEnter={() => setHoveredControl('queue')}
@@ -285,7 +296,7 @@ const Player = () => {
                             value={volume}
                             onChange={(e) => handleVolumeChange(Number(e.target.value))}
                             style={{
-                                width: '100px',
+                                width: '80px',
                                 accentColor: '#FF0000',
                                 height: '4px',
                                 cursor: 'pointer'
@@ -297,6 +308,14 @@ const Player = () => {
 
             {/* Queue Panel Component */}
             <Queue isOpen={showQueue} onClose={() => setShowQueue(false)} />
+
+            {/* Add to Playlist Modal */}
+            {showPlaylistModal && (
+                <AddToPlaylistModal
+                    song={currentSong}
+                    onClose={() => setShowPlaylistModal(false)}
+                />
+            )}
         </>
     );
 };

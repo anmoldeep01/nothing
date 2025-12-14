@@ -82,3 +82,10 @@ export const CloseIcon = ({ size = 20, color = "currentColor" }) => (
         <path d="M18 6L6 18M6 6l12 12" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
 );
+
+export const PlaylistAddIcon = ({ size = 20, color = "currentColor" }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 15v4M19 17h4M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-6" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8 8h8M8 12h5" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+);

@@ -17,6 +17,7 @@ function App() {
   const [showLibrary, setShowLibrary] = useState(false);
   const [viewMode, setViewMode] = useState('songs'); // 'songs' or 'playlists'
   const [selectedPlaylist, setSelectedPlaylist] = useState(null);
+  const [playlistSongs, setPlaylistSongs] = useState(null);
   const [mobileView, setMobileView] = useState('songs'); // 'songs' or 'playlists'
   const [isTransitioning, setIsTransitioning] = useState(false);
   const {
@@ -24,7 +25,8 @@ function App() {
     showQueueSheet,
     openNowPlaying,
     closeNowPlaying,
-    toggleQueueSheet
+    toggleQueueSheet,
+    getPlaylistDetails
   } = useContext(PlayerContext);
 
   const handleViewModeChange = (mode) => {
@@ -32,17 +34,39 @@ function App() {
     setTimeout(() => {
       setViewMode(mode);
       setSelectedPlaylist(null);
+      setPlaylistSongs(null);
       setTimeout(() => setIsTransitioning(false), 100);
     }, 300);
   };
 
-  const handlePlaylistSelect = (playlistName) => {
-    setSelectedPlaylist(playlistName);
+  const handlePlaylistSelect = async (playlist) => {
+    // Handle 'All Songs' or string-based legacy IDs
+    if (playlist === 'All Songs') {
+      setSelectedPlaylist(null);
+      setPlaylistSongs(null);
+      setViewMode('songs');
+      return;
+    }
+
+    setSelectedPlaylist(playlist);
+
+    // If playlist is an object (from new API), fetch its songs
+    if (typeof playlist === 'object' && playlist.id) {
+      setPlaylistSongs(null); // Set to null to show loading in SongList if it handles it, or just empty
+      // We might want clear the previous list instantly
+      const songs = await getPlaylistDetails(playlist.id);
+      setPlaylistSongs(songs);
+    } else {
+      // Fallback or legacy string handling (if any remain)
+      setPlaylistSongs(null);
+    }
+
     setViewMode('songs');
   };
 
   const handleBackToPlaylists = () => {
     setSelectedPlaylist(null);
+    setPlaylistSongs(null);
     setViewMode('playlists');
   };
 
@@ -51,6 +75,7 @@ function App() {
     if (view === 'songs') {
       setViewMode('songs');
       setSelectedPlaylist(null);
+      setPlaylistSongs(null);
     } else if (view === 'playlists') {
       setViewMode('playlists');
       setSelectedPlaylist(null);
@@ -69,6 +94,7 @@ function App() {
       <SongList
         searchQuery={searchQuery}
         selectedPlaylist={selectedPlaylist}
+        songs={playlistSongs}
         onBack={selectedPlaylist ? handleBackToPlaylists : null}
       />
     );
@@ -197,6 +223,7 @@ function App() {
             <SongList
               searchQuery={searchQuery}
               selectedPlaylist={selectedPlaylist}
+              songs={playlistSongs}
               onBack={selectedPlaylist ? handleBackToPlaylists : null}
             />
           )}
